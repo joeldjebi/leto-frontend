@@ -462,3 +462,69 @@ export function CommissionDialog({ companyId, b, onClose, onDone }: { companyId:
     </Modal>
   );
 }
+
+/** SA : offrir l'abonnement pour une période (s'ajoute à l'abonnement en cours ; les commissions restent dues) */
+export function GiftDialog({ companyId, b, onClose, onDone }: { companyId: string; b: BillingOverview; onClose: () => void; onDone: (b: BillingOverview) => void }) {
+  const toast = useToast();
+  const [months, setMonths] = useState<number | null>(3);
+  const [until, setUntil] = useState('');
+  const [note, setNote] = useState('');
+  const [error, setError] = useState('');
+  const start = b.subscribed && b.subscriptionEndsAt && new Date(b.subscriptionEndsAt) > new Date() ? new Date(b.subscriptionEndsAt) : new Date();
+  const end = (() => {
+    if (until) return new Date(`${until}T23:59:59`);
+    if (!months) return null;
+    const d = new Date(start);
+    d.setMonth(d.getMonth() + months);
+    return d;
+  })();
+  const save = async () => {
+    try {
+      const body = until ? { until: new Date(`${until}T23:59:59`).toISOString(), note: note.trim() || undefined } : { months, note: note.trim() || undefined };
+      onDone(await api<BillingOverview>(`/billing/companies/${companyId}/gift`, { method: 'POST', body }));
+      toast(end ? `Abonnement offert jusqu’au ${date(end.toISOString())}` : 'Abonnement offert');
+      onClose();
+    } catch (e) {
+      setError(errText(e));
+    }
+  };
+  return (
+    <Modal
+      title="Offrir l’abonnement"
+      subtitle={`L’entreprise n’a rien à payer pour l’abonnement pendant cette période. Les commissions sur les courses restent prélevées. ${start > new Date() ? `La période démarre à la fin de l’abonnement en cours (${date(start.toISOString())}).` : 'La période démarre aujourd’hui.'}`}
+      onClose={onClose}
+      footer={<><button className="btn secondary" onClick={onClose}>Annuler</button><button className="btn" disabled={!end} onClick={save}>Offrir</button></>}
+    >
+      <Field label="Durée">
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          {[1, 3, 6, 12].map((m) => (
+            <button key={m} type="button" className={`btn ${months === m && !until ? '' : 'secondary'}`} onClick={() => { setMonths(m); setUntil(''); }}>{m === 12 ? '1 an' : `${m} mois`}</button>
+          ))}
+        </div>
+      </Field>
+      <Field label="Ou jusqu’au" hint="Une date précise remplace la durée"><input type="date" value={until} onChange={(e) => { setUntil(e.target.value); setMonths(null); }} /></Field>
+      <Field label="Motif (facultatif)" hint="Visible dans l’historique, par exemple « Partenaire de lancement »"><input value={note} maxLength={200} onChange={(e) => setNote(e.target.value)} /></Field>
+      {end && <p className="muted" style={{ margin: 0 }}>Abonnement offert du {date(start.toISOString())} au <b>{date(end.toISOString())}</b>.</p>}
+      {error && <p style={{ color: 'var(--orange)', margin: 0 }}>{error}</p>}
+    </Modal>
+  );
+}
+
+/** Historique des abonnements offerts */
+export function GiftsCard({ b }: { b: BillingOverview }) {
+  if (!b.gifts?.length) return null;
+  return (
+    <Card title="Abonnements offerts">
+      <div className="table-scroll">
+        <table className="list">
+          <thead><tr><th>Période</th><th>Motif</th><th>Offert par</th></tr></thead>
+          <tbody>
+            {[...b.gifts].reverse().map((g) => (
+              <tr key={g.at}><td>{date(g.from)} → {date(g.until)}</td><td>{g.note ?? '—'}</td><td>{g.by}<span className="sub">{date(g.at)}</span></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Card>
+  );
+}

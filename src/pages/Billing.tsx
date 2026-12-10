@@ -14,7 +14,9 @@ export default function Billing() {
     <>
       <PageHeader
         title={b.subscriptionRequired ? 'Crédit et abonnement' : 'Crédit'}
-        subtitle={b.inTrial
+        subtitle={b.gift
+          ? `Abonnement offert par VITE jusqu’au ${new Date(b.gift.until).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}. Commission VITE : ${b.rule.label} du prix de chaque tournée, prélevée sur votre crédit.`
+          : b.inTrial
           ? `Essai gratuit jusqu’au ${new Date(b.trialEndsAt!).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })} : aucune commission. Ensuite : ${b.rule.label} du prix de chaque tournée, prélevée sur votre crédit.`
           : `Commission VITE : ${b.rule.label} du prix de chaque tournée, prélevée sur votre crédit à la fin de la tournée.`}
         actions={<>

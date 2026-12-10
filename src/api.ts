@@ -135,7 +135,10 @@ export interface BillingOverview {
   rule: { type: CommissionType; value: number; custom: boolean; label: string };
   month: { commissions: number; topups: number };
   config: BillingConfig; transactions: CreditTransaction[]; payments: Payment[];
+  /** Abonnement offert par VITE en cours, et historique des abonnements offerts */
+  gift?: SubscriptionGift | null; gifts?: SubscriptionGift[];
 }
+export interface SubscriptionGift { from: string; until: string; note: string | null; by: string; at: string }
 export const PAYMENT_KIND_LABEL: Record<PaymentKind, string> = { SUBSCRIPTION: 'Abonnement annuel', TOPUP: 'Recharge de crédit' };
 export const PAYMENT_STATUS: Record<PaymentStatus, [string, string]> = {
   PENDING: ['À vérifier', 'yellow'], APPROVED: ['Validé', 'green'], REJECTED: ['Refusé', 'red'],

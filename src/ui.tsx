@@ -64,6 +64,7 @@ export const ICON_PATHS: Record<string, string> = {
   /** Camionnette : cabine inclinée, deux roues */
   van: 'M2.5 16.5V7.5a1.5 1.5 0 011.5-1.5h10l3.5 4.5 3 1v5H2.5z M14 6v4.5h3.5 M2.5 11h11.5 M6.5 19a2 2 0 100-4 2 2 0 000 4z M17 19a2 2 0 100-4 2 2 0 000 4z',
   truck: 'M2.5 6h11.5v10H2.5z M14 9.5h4l3.5 3.5v3H14z M6.5 18.5a2 2 0 100-4 2 2 0 000 4z M17.5 18.5a2 2 0 100-4 2 2 0 000 4z',
+  gift: 'M4 11h16v9H4z M3 7h18v4H3z M12 7v13 M12 7c-1.5-3-5-3.2-5-1.2S9.5 7 12 7z M12 7c1.5-3 5-3.2 5-1.2S14.5 7 12 7z',
 };
 
 /** Symbole VITE : le soleil (rayons fins blancs), sur la tuile noire. Source : brand/sun-dark.svg */
