@@ -344,7 +344,7 @@ function BillingTab({ companyId }: { companyId: string }) {
       <div className="toolbar">
         <button className="btn secondary" onClick={() => setDialog('adjust')}><Icon name="wallet" size={15} />Ajuster le crédit</button>
         <button className="btn secondary" onClick={() => setDialog('trial')}><Icon name="clock" size={15} />{b.inTrial ? `Essai · ${b.trialDaysLeft} j` : 'Essai gratuit'}</button>
-        {b.subscriptionRequired && <button className="btn secondary" onClick={() => setDialog('gift')}><Icon name="gift" size={15} />{b.gift ? `Offert jusqu’au ${new Date(b.gift.until).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}` : 'Offrir l’abonnement'}</button>}
+        <button className="btn secondary" onClick={() => setDialog('gift')}><Icon name="gift" size={15} />{b.gift ? `Offert jusqu’au ${new Date(b.gift.until).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}` : 'Offrir'}</button>
         {b.subscriptionRequired && <button className="btn secondary" onClick={() => setDialog('subscription')}><Icon name="calendar" size={15} />Abonnement</button>}
         <button className="btn secondary" onClick={() => setDialog('commission')}><Icon name="tag" size={15} />Commission</button>
       </div>
